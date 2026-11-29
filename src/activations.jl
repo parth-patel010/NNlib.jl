@@ -902,7 +902,7 @@ julia> lineplot(-5, 5, logcosh, height=7)
           ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀x⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀           
 ```
 """
-@inline logcosh(x) = x + softplus(-2x) - oftf(x, log2)
+@inline logcosh(x) = (a = abs(x); a + softplus(-2a) - oftf(x, log2))
 
 const log2 = log(2)
 
