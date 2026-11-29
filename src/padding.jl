@@ -206,9 +206,12 @@ end
 
 # `dims` is forwarded as a `Val` so that `selectdim` and `cat` have a
 # compile-time-constant dimension and the method stays type-stable (see #702).
+@inline _pad_single_dim(dims::Integer) = dims
+@inline _pad_single_dim(dims) = only(dims)
+
 @inline function pad_repeat(x::AbstractArray{F,N}, pad::NTuple{2,Int};
-                    dims::Int = 1) where {F,N}
-  return _pad_repeat(x, pad, Val(dims))
+                    dims = 1) where {F,N}
+  return _pad_repeat(x, pad, Val(_pad_single_dim(dims)))
 end
 
 function _pad_repeat(x::AbstractArray{F,N}, pad::NTuple{2,Int},
@@ -279,9 +282,9 @@ end
 # through `stft` (see https://github.com/FluxML/NNlib.jl/issues/702). The
 # `@inline` lets a literal `dims` keyword constant-propagate into `Val(dims)`.
 @inline function pad_reflect(
-  x::AbstractArray{F,N}, pad::NTuple{2,Int}; dims::Int = 1,
+  x::AbstractArray{F,N}, pad::NTuple{2,Int}; dims = 1,
 ) where {F,N}
-  return _pad_reflect(x, pad, Val(dims))
+  return _pad_reflect(x, pad, Val(_pad_single_dim(dims)))
 end
 
 function _pad_reflect(
@@ -344,9 +347,9 @@ end
 # `dims` is forwarded as a `Val` so that `selectdim` and `cat` have a
 # compile-time-constant dimension and the method stays type-stable (see #702).
 @inline function pad_symmetric(
-  x::AbstractArray{F,N}, pad::NTuple{2,Int}; dims::Int = 1,
+  x::AbstractArray{F,N}, pad::NTuple{2,Int}; dims = 1,
 ) where {F,N}
-  return _pad_symmetric(x, pad, Val(dims))
+  return _pad_symmetric(x, pad, Val(_pad_single_dim(dims)))
 end
 
 function _pad_symmetric(
@@ -411,8 +414,8 @@ end
 # `dims` is forwarded as a `Val` so that `selectdim` and `cat` have a
 # compile-time-constant dimension and the method stays type-stable (see #702).
 @inline function pad_circular(x::AbstractArray{F,N}, pad::NTuple{2,Int};
-                     dims::Int = 1) where {F,N}
-  return _pad_circular(x, pad, Val(dims))
+                     dims = 1) where {F,N}
+  return _pad_circular(x, pad, Val(_pad_single_dim(dims)))
 end
 
 function _pad_circular(x::AbstractArray{F,N}, pad::NTuple{2,Int},
